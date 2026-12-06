@@ -2,78 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://mivuehknzywemxlchhjx.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>수강신청 매크로 방지 연습</title>
-<!-- Supabase JS Library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!-- Tailwind CSS CDN -->
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="./assets/styles.css">
+<script src="./assets/supabase.js" defer></script>
+<script src="./app.js" defer></script>
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
-<style>
-body {
-font-family: 'Noto Sans KR', sans-serif;
--webkit-font-smoothing: antialiased;
-background-color: rgba(0, 0, 0, 0.4);
-background-blend-mode: overlay;
-}
-body::before {
-content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-background-image: url('https://raw.githubusercontent.com/yjh0590/inu-sugangshinchoeng/refs/heads/main/images.jpeg');
-background-size: cover; background-position: center;
-filter: blur(4px); z-index: -1;
-}
-.font-digital { font-family: 'Roboto Mono', monospace; }
-.text-shadow { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
 
-/* 모바일 팝업 스타일 */
-.mobile-modal {
-background-color: white;
-border-radius: 20px;
-width: 90%;
-max-width: 320px;
-padding: 24px 16px;
-box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-}
-
-/* PC 버전 윈도우 스타일 */
-.pc-modal {
-background-color: white;
-border: 1px solid #ccc;
-padding: 20px;
-max-width: 800px;
-width: 95%;
-text-align: left;
-box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-}
-
-#department-select { max-height: 200px; overflow-y: auto; }
-#captcha-canvas { background-color: #eee; border: 1px solid #999; }
-
-/* 학부 헤더(optgroup)와 학과(option) 구분 스타일링 */
-#department-select optgroup {
-background-color: #f3f4f6;
-color: #374151;
-font-weight: 900;
-font-style: normal;
-padding: 4px 0;
-}
-#department-select option {
-background-color: #ffffff;
-color: #000000;
-font-weight: 400;
-padding: 4px;
-}
-
-/* 커스텀 스크롤바 */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 10px; }
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-</style>
 </head>
 <body class="flex items-center justify-center min-h-screen p-4">
 
@@ -88,16 +28,16 @@ padding: 4px;
 <div class="space-y-2">
 <p class="text-white font-black text-lg text-left ml-1 text-shadow">⏱ 10개 모드 (기록 등록 가능)</p>
 <div class="flex space-x-2">
-<button onclick="startGame('10rounds', 'pc')" class="flex-1 bg-[#0F4C9C] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">PC 버전</button>
-<button onclick="startGame('10rounds', 'mobile')" class="flex-1 bg-[#4A90E2] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">모바일 버전</button>
+<button data-mode="10rounds" data-device="pc" class="flex-1 bg-[#0F4C9C] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">PC 버전</button>
+<button data-mode="10rounds" data-device="mobile" class="flex-1 bg-[#4A90E2] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">모바일 버전</button>
 </div>
 </div>
 
 <div class="space-y-2">
 <p class="text-white font-black text-lg text-left ml-1 text-shadow">♾ 무한 모드</p>
 <div class="flex space-x-2">
-<button onclick="startGame('infinite', 'pc')" class="flex-1 bg-[#EA3C57] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">PC 버전</button>
-<button onclick="startGame('infinite', 'mobile')" class="flex-1 bg-[#FF6B6B] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">모바일 버전</button>
+<button data-mode="infinite" data-device="pc" class="flex-1 bg-[#EA3C57] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">PC 버전</button>
+<button data-mode="infinite" data-device="mobile" class="flex-1 bg-[#FF6B6B] text-white font-bold py-3 px-2 rounded-lg shadow-lg hover:opacity-90">모바일 버전</button>
 </div>
 </div>
 
@@ -142,9 +82,9 @@ padding: 4px;
 <p class="text-xs text-gray-500 ml-4 italic">Enter the four-digits number(string) that appears in the image and click the "Confirm" button.</p>
 </div>
 <div>
-<p class="font-bold">2. 오류 누적 횟수가 10회가 되면 자동 로그아웃 됩니다.</p>
+<p class="font-bold">2. 오류 누적 횟수가 10회가 되면 연습이 종료됩니다.</p>
 <p class="text-xs text-gray-600 ml-4">(문자열 오류 총 10회 중 <span id="pc-remain-count">10</span>회 남음)</p>
-<p class="text-xs text-gray-500 ml-4 italic">If the string is still incorrect more than 10 times, you will be log out automatically.<br>(Total : 10 Remain : <span id="pc-remain-count-en">10</span>)</p>
+<p class="text-xs text-gray-500 ml-4 italic">After 10 incorrect attempts, the practice will end automatically.<br>(Total : 10 Remain : <span id="pc-remain-count-en">10</span>)</p>
 </div>
 <div>
 <p class="font-bold">3. 입력한 문자열이 맞을 경우 이전 요청이 자동 수행됩니다.</p>
@@ -157,7 +97,7 @@ padding: 4px;
 </div>
 </div>
 <div class="mt-6 flex justify-end">
-<button onclick="location.reload()" class="bg-blue-500 text-white px-4 py-1 rounded text-sm hover:bg-blue-600 shadow-sm">닫기</button>
+<button data-home class="bg-blue-500 text-white px-4 py-1 rounded text-sm hover:bg-blue-600 shadow-sm">닫기</button>
 </div>
 </div>
 </div>
@@ -173,7 +113,7 @@ padding: 4px;
 </div>
 <div class="text-left text-xs text-gray-700 space-y-1 mb-4">
 <p>1. 아래 이미지에 보이는 숫자 4글자를 입력하고 "확인" 버튼을 클릭하세요.</p>
-<p>2. 오류 누적 횟수가 10회가 되면 자동 로그아웃됩니다.</p>
+<p>2. 오류 누적 횟수가 10회가 되면 연습이 종료됩니다.</p>
 </div>
 
 <div id="mobile-number-display" class="text-4xl font-bold text-red-500 mb-4 h-12 flex items-center justify-center tracking-widest">
@@ -186,7 +126,7 @@ padding: 4px;
 
 <div class="flex border-t border-gray-100">
 <button id="submit-button-mobile" class="flex-1 py-3 text-blue-500 font-bold text-lg active:bg-gray-50 border-r border-gray-100">확인</button>
-<button onclick="location.reload()" class="flex-1 py-3 text-blue-500 text-lg active:bg-gray-50">닫기</button>
+<button data-home class="flex-1 py-3 text-blue-500 text-lg active:bg-gray-50">닫기</button>
 </div>
 </div>
 </div>
@@ -341,7 +281,7 @@ padding: 4px;
 <p class="text-white text-xs opacity-70 mb-1">나의 최고 기록</p>
 <p id="my-best-value" class="text-amber-400 font-digital text-2xl font-black">--.----s</p>
 </div>
-<button onclick="location.reload()" class="w-full bg-slate-600 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:bg-slate-700 transition-colors">처음으로 돌아가기</button>
+<button data-home class="w-full bg-slate-600 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:bg-slate-700 transition-colors">처음으로 돌아가기</button>
 </div>
 </div>
 
@@ -349,366 +289,10 @@ padding: 4px;
 <div id="personal-records-screen" class="hidden p-6 max-w-md mx-auto">
 <h1 class="text-3xl sm:text-4xl font-bold text-white text-shadow mb-6">나의 연습 기록</h1>
 <div id="personal-records-list" class="space-y-2 text-left max-h-80 overflow-y-auto"></div>
-<button onclick="location.reload()" class="w-full mt-6 bg-slate-600 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:bg-slate-700 transition-colors">처음으로 돌아가기</button>
+<button data-home class="w-full mt-6 bg-slate-600 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:bg-slate-700 transition-colors">처음으로 돌아가기</button>
 </div>
 </div>
 
-<script>
-const SUPABASE_URL = 'https://mivuehknzywemxlchhjx.supabase.co'; 
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1pdnVlaGtuenl3ZW14bGNoaGp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAyMzE3NzgsImV4cCI6MjA4NTgwNzc3OH0.Xg4GLRLrsWtS_fMU_ER0eYVsxewyur_xpTQmQKapO10'; 
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const startScreen = document.getElementById('start-screen');
-const practiceScreen = document.getElementById('practice-screen');
-const departmentScreen = document.getElementById('department-screen');
-const leaderboardScreen = document.getElementById('leaderboard-screen');
-const feedbackDisplay = document.getElementById('feedback-display');
-const wrongAttemptsDisplay = document.getElementById('wrong-attempts-display');
-const roundCounter = document.getElementById('round-counter');
-
-const pcLayout = document.getElementById('pc-practice-layout');
-const pcModal = document.getElementById('pc-modal');
-const mobileLayout = document.getElementById('mobile-practice-layout');
-const mobilePopup = document.getElementById('mobile-popup');
-const mobileNumDisplay = document.getElementById('mobile-number-display');
-
-const inputPC = document.getElementById('input-field-pc');
-const inputMobile = document.getElementById('input-field-mobile');
-
-let gameMode = null, deviceType = null, currentNumber = '', isFirstRound = true;
-let roundLimit = 10, currentRound = 0, wrongAnswers = 0;
-let timerStart = 0, timeRecords = [];
-
-async function initStats() {
-try {
-await supabaseClient.from('visitors').insert([{}]);
-const { count: totalCount, error: vError } = await supabaseClient
-.from('visitors')
-.select('*', { count: 'exact', head: true });
-
-if (!vError) { document.getElementById('visitor-count').textContent = totalCount; }
-
-const todayStr = new Date().toISOString().split('T')[0];
-const { count: todayCount, error: vtError } = await supabaseClient
-.from('visitors')
-.select('*', { count: 'exact', head: true })
-.gte('created_at', todayStr);
-
-if (!vtError) { document.getElementById('today-visitor-count').textContent = todayCount; }
-
-const { data: lbData } = await supabaseClient.from('leaderboard').select('avg_speed');
-if (lbData?.length) {
-const avg = lbData.reduce((s, r) => s + r.avg_speed, 0) / lbData.length;
-document.getElementById('average-speed').textContent = avg.toFixed(4);
-}
-} catch (e) { console.error("통계 초기화 오류:", e); }
-}
-
-function startGame(mode, type) {
-gameMode = mode; deviceType = type;
-currentRound = 0; timeRecords = []; wrongAnswers = 0; isFirstRound = true;
-startScreen.classList.add('hidden');
-practiceScreen.classList.remove('hidden');
-
-if (type === 'pc') { pcLayout.classList.remove('hidden'); mobileLayout.classList.add('hidden'); }
-else { mobileLayout.classList.remove('hidden'); pcLayout.classList.add('hidden'); }
-startNewRound();
-}
-
-function startNewRound() {
-if (gameMode === '10rounds' && currentRound >= roundLimit) { showResults(); return; }
-currentRound++;
-roundCounter.textContent = gameMode === '10rounds' ? `${currentRound} / ${roundLimit}` : `라운드 ${currentRound}`;
-feedbackDisplay.textContent = '';
-
-const currentInput = (deviceType === 'pc') ? inputPC : inputMobile;
-const currentCD = (deviceType === 'pc') ? document.getElementById('countdown-display-pc') : document.getElementById('countdown-display-mobile');
-
-currentInput.value = ''; currentInput.disabled = true;
-if (deviceType === 'pc') { pcModal.classList.add('hidden'); }
-else { mobilePopup.classList.add('opacity-0', 'pointer-events-none'); }
-
-currentCD.classList.remove('hidden');
-let count = isFirstRound ? 3 : 1;
-currentCD.textContent = count;
-
-const timer = setInterval(() => {
-count--;
-if (count <= 0) {
-clearInterval(timer);
-currentNumber = String(Math.floor(Math.random() * 9000) + 1000);
-currentCD.classList.add('hidden');
-
-if (deviceType === 'pc') { pcModal.classList.remove('hidden'); drawCaptcha(currentNumber); inputPC.disabled = false; inputPC.focus(); }
-else { mobileNumDisplay.textContent = currentNumber; mobilePopup.classList.remove('opacity-0', 'pointer-events-none'); inputMobile.disabled = false; inputMobile.focus(); }
-timerStart = Date.now(); isFirstRound = false;
-} else { currentCD.textContent = count; }
-}, 1000);
-}
-
-function checkAnswer() {
-const val = (deviceType === 'pc') ? inputPC.value : inputMobile.value;
-const targetInput = (deviceType === 'pc') ? inputPC : inputMobile;
-
-if (val === currentNumber) {
-const diff = (Date.now() - timerStart) / 1000;
-if (gameMode === '10rounds') timeRecords.push(diff);
-feedbackDisplay.textContent = `정답! (${diff.toFixed(4)}초)`;
-feedbackDisplay.style.color = '#10B981';
-targetInput.disabled = true;
-setTimeout(startNewRound, 600);
-} else {
-wrongAnswers++;
-wrongAttemptsDisplay.textContent = `오류: ${wrongAnswers}`;
-if (deviceType === 'pc') {
-const remain = Math.max(0, 10 - wrongAnswers);
-document.getElementById('pc-remain-count').textContent = remain;
-document.getElementById('pc-remain-count-en').textContent = remain;
-}
-feedbackDisplay.textContent = '다시 입력하세요!';
-feedbackDisplay.style.color = '#EF4444';
-targetInput.value = ''; targetInput.focus();
-}
-}
-
-function drawCaptcha(text) {
-const canvas = document.getElementById('captcha-canvas');
-const ctx = canvas.getContext('2d');
-const width = canvas.width; const height = canvas.height;
-ctx.clearRect(0,0,width,height); ctx.fillStyle='#eee'; ctx.fillRect(0,0,width,height);
-ctx.lineWidth = 1.5;
-for (let i = 0; i < 40; i++) {
-const r = Math.floor(Math.random() * 255); const g = Math.floor(Math.random() * 255); const b = Math.floor(Math.random() * 255);
-ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${Math.random() * 0.4 + 0.3})`;
-ctx.beginPath(); ctx.moveTo(Math.random() * width, Math.random() * height);
-ctx.bezierCurveTo(Math.random() * width, Math.random() * height, Math.random() * width, Math.random() * height, Math.random() * width, Math.random() * height);
-ctx.stroke();
-}
-for (let i = 0; i < 200; i++) {
-const r = Math.floor(Math.random() * 200); const g = Math.floor(Math.random() * 200); const b = Math.floor(Math.random() * 200);
-ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.3)`;
-ctx.fillRect(Math.random() * width, Math.random() * height, 2, 2);
-}
-ctx.font='bold 60px "Noto Sans KR"'; ctx.textBaseline='middle';
-const startX = (width - (text.length * 45)) / 2;
-for(let i=0; i<text.length; i++) {
-ctx.save();
-const x = startX + i*45 + (Math.random()-0.5)*10;
-const y = height/2 + (Math.random()-0.5)*15;
-ctx.translate(x, y); ctx.rotate((Math.random()-0.5)*0.3);
-ctx.fillStyle='black'; ctx.fillText(text[i], 0, 0); ctx.restore();
-}
-}
-
-function showResults() {
-practiceScreen.classList.add('hidden');
-const avg = timeRecords.reduce((a,b) => a+b, 0) / timeRecords.length;
-document.getElementById('result-speed-text').textContent = `평균 기록: ${avg.toFixed(4)}초`;
-window.lastAvg = avg;
-
-const pb = JSON.parse(localStorage.getItem('personalBests')) || [];
-pb.push({ speed: avg, date: new Date().toISOString(), type: deviceType });
-localStorage.setItem('personalBests', JSON.stringify(pb));
-
-departmentScreen.classList.remove('hidden');
-}
-
-async function fetchAndShowLeaderboard() {
-startScreen.classList.add('hidden');
-departmentScreen.classList.add('hidden');
-leaderboardScreen.classList.remove('hidden');
-setActiveTab('today');
-
-const pb = JSON.parse(localStorage.getItem('personalBests')) || [];
-if (pb.length > 0) {
-const best = Math.min(...pb.map(r => r.speed));
-document.getElementById('my-best-value').textContent = `${best.toFixed(4)}s`;
-}
-
-const todayPCList = document.getElementById('today-pc-list');
-const todayMobileList = document.getElementById('today-mobile-list');
-const hofList = document.getElementById('hof-list');
-const deptRecordsList = document.getElementById('dept-records-list');
-
-[todayPCList, todayMobileList, hofList, deptRecordsList].forEach(el => el.innerHTML = `<p class="text-white opacity-40 text-xs py-2 font-bold italic">불러오는 중...</p>`);
-
-const { data, error } = await supabaseClient.from('leaderboard').select('*').order('avg_speed', { ascending: true });
-if (error) {
-[todayPCList, todayMobileList, hofList, deptRecordsList].forEach(el => el.innerHTML = `<p class="text-red-500 text-xs py-2 font-bold">데이터 로드 실패</p>`);
-return;
-}
-
-const todayStr = new Date().toISOString().split('T')[0];
-const todayData = data.filter(r => r.created_at && r.created_at.startsWith(todayStr));
-
-const deduplicateByDept = (list) => {
-const seen = new Set();
-return list.filter(item => {
-if (seen.has(item.department)) return false;
-seen.add(item.department);
-return true;
-});
-};
-
-const pcTodayUnique = deduplicateByDept(todayData.filter(r => r.device_type === 'pc')).slice(0, 3);
-const mobileTodayUnique = deduplicateByDept(todayData.filter(r => r.device_type === 'mobile')).slice(0, 3);
-const hofTop10 = data.slice(0, 10);
-
-const deptGroups = {};
-data.forEach(r => {
-if (!deptGroups[r.department]) deptGroups[r.department] = [];
-deptGroups[r.department].push(r);
-});
-
-const renderItems = (list, target) => {
-target.innerHTML = '';
-if (!list.length) {
-target.innerHTML = `<p class="text-black opacity-40 text-xs py-2 font-bold italic">기록이 없습니다.</p>`;
-return;
-}
-list.forEach((r, i) => {
-const div = document.createElement('div');
-// 컴퓨터공학부 특수 하이라이트 테마 제거 (일반 테마와 동일하게 설정)
-div.className = "flex justify-between items-center bg-white/95 py-2 px-3 rounded-lg text-black text-sm font-bold shadow-md transform transition-all";
-div.innerHTML = `
-<span class="flex items-center">
-<span class="w-6 font-black text-blue-700">${i+1}</span>
-<span class="truncate max-w-[140px] sm:max-w-none">${r.department}</span>
-</span>
-<span class="font-digital text-red-600 font-black">${r.avg_speed.toFixed(4)}s</span>
-`;
-target.appendChild(div);
-});
-};
-
-const renderDeptRecords = (groups, target) => {
-target.innerHTML = '';
-const sortedDeptNames = Object.keys(groups).sort();
-if (!sortedDeptNames.length) {
-target.innerHTML = `<p class="text-black opacity-40 text-xs py-2 font-bold italic">기록이 없습니다.</p>`;
-return;
-}
-
-sortedDeptNames.forEach(deptName => {
-const records = groups[deptName].sort((a,b) => a.avg_speed - b.avg_speed).slice(0, 3);
-const groupDiv = document.createElement('div');
-// 컴퓨터공학부 특수 스타일 제거 (기존 골드 테마로 통일)
-groupDiv.className = "p-3 rounded-xl border bg-black/20 border-white/10";
-let html = `<h4 class="text-amber-400 font-black text-sm mb-2 px-1 flex items-center justify-between">
-<span>🏢 ${deptName}</span>
-</h4><div class="space-y-1">`;
-records.forEach((r, idx) => {
-html += `
-<div class="flex justify-between items-center bg-white/10 py-1.5 px-3 rounded-md text-white text-xs font-bold">
-<span class="flex items-center">
-<span class="w-4 opacity-70">${idx+1}</span>
-<span class="opacity-60 text-[10px] mr-2">${r.device_type === 'pc' ? '🖥' : '📱'}</span>
-<span>${r.created_at.split('T')[0].replace(/-/g, '.')}</span>
-</span>
-<span class="font-digital text-amber-300 font-bold">${r.avg_speed.toFixed(4)}s</span>
-</div>
-`;
-});
-html += `</div>`;
-groupDiv.innerHTML = html;
-target.appendChild(groupDiv);
-});
-};
-
-renderItems(pcTodayUnique, todayPCList);
-renderItems(mobileTodayUnique, todayMobileList);
-renderItems(hofTop10, hofList);
-renderDeptRecords(deptGroups, deptRecordsList);
-}
-
-function setActiveTab(tab) {
-const tabs = {
-today: { btn: 'today-ranking-tab', view: 'today-ranking-view' },
-hof: { btn: 'hof-tab', view: 'hof-view' },
-dept: { btn: 'dept-records-tab', view: 'dept-records-view' }
-};
-Object.keys(tabs).forEach(k => {
-const isMatch = (k === tab);
-const btn = document.getElementById(tabs[k].btn);
-const view = document.getElementById(tabs[k].view);
-if (isMatch) { 
-btn.className = "flex-1 px-3 pb-2 font-black text-amber-400 border-b-2 border-amber-400 text-sm sm:text-base transition-all"; 
-view.classList.remove('hidden'); 
-} else { 
-btn.className = "flex-1 px-3 pb-2 font-bold text-slate-400 border-b-2 border-transparent text-sm sm:text-base transition-all"; 
-view.classList.add('hidden'); 
-}
-});
-}
-
-document.addEventListener('DOMContentLoaded', initStats);
-document.getElementById('practice-home-button').onclick = () => location.reload();
-
-const handleEnter = (e) => { if(e.key === 'Enter') checkAnswer(); };
-inputPC.onkeydown = handleEnter; inputMobile.onkeydown = handleEnter;
-document.getElementById('submit-button-pc').onclick = checkAnswer;
-document.getElementById('submit-button-mobile').onclick = checkAnswer;
-
-document.getElementById('submit-score-button').onclick = async () => {
-const dept = document.getElementById('department-select').value;
-if(!dept) return;
-const btn = document.getElementById('submit-score-button');
-btn.disabled = true; btn.textContent = "등록 중...";
-try {
-const { error } = await supabaseClient.from('leaderboard').insert([{ 
-department: dept, avg_speed: window.lastAvg, device_type: deviceType 
-}]);
-
-if (error) { alert("기록 등록에 실패했습니다."); btn.disabled = false; btn.textContent = "기록 제출 및 랭킹 보기"; }
-else { fetchAndShowLeaderboard(); }
-} catch (err) { btn.disabled = false; btn.textContent = "기록 제출 및 랭킹 보기"; }
-};
-
-document.getElementById('department-select').onchange = (e) => {
-document.getElementById('submit-score-button').disabled = !e.target.value;
-};
-
-document.getElementById('department-search').oninput = (e) => {
-const term = e.target.value.toLowerCase();
-const select = document.getElementById('department-select');
-const groups = select.querySelectorAll('optgroup');
-const options = select.querySelectorAll('option');
-
-options.forEach(opt => {
-if (opt.value === "") { opt.style.display = term === "" ? "" : "none"; return; }
-const match = opt.textContent.toLowerCase().includes(term);
-opt.style.display = match ? "" : "none";
-});
-
-groups.forEach(group => {
-const childOptions = Array.from(group.querySelectorAll('option'));
-const hasVisibleOption = childOptions.some(opt => opt.style.display !== "none");
-group.style.display = hasVisibleOption ? "" : "none";
-});
-};
-
-document.getElementById('view-ranking-button').onclick = fetchAndShowLeaderboard;
-document.getElementById('today-ranking-tab').onclick = () => setActiveTab('today');
-document.getElementById('hof-tab').onclick = () => setActiveTab('hof');
-document.getElementById('dept-records-tab').onclick = () => setActiveTab('dept');
-
-document.getElementById('view-personal-records-button').onclick = () => {
-startScreen.classList.add('hidden');
-document.getElementById('personal-records-screen').classList.remove('hidden');
-const list = document.getElementById('personal-records-list');
-const pb = JSON.parse(localStorage.getItem('personalBests')) || [];
-
-if (!pb.length) { list.innerHTML = `<p class="text-white text-center opacity-60">기록이 없습니다.</p>`; return; }
-list.innerHTML = pb.sort((a,b) => a.speed - b.speed).map(r => `
-<div class="bg-black/30 py-2 px-3 rounded-lg text-white flex justify-between items-center text-sm mb-1">
-<div class="flex flex-col">
-<span class="text-[10px] text-gray-400">${new Date(r.date).toLocaleDateString()}</span>
-<span class="font-bold">${r.type === 'pc' ? '🖥 PC' : '📱 모바일'}</span>
-</div>
-<span class="font-digital text-amber-400 text-lg font-bold">${r.speed.toFixed(4)}s</span>
-</div>
-`).join('');
-};
-</script>
 </body>
 </html>
